@@ -56,3 +56,14 @@ add_darling_static_library(bundle1 FAT SOURCES ${bundle1_v1_source})
 set(lazydylib1_source lazy_dylib_helper.S lazy_dylib_loader.c)
 set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS_BACKUP} -Os -nostdlib -keep_private_externs ")
 add_darling_static_library(lazydylib1 FAT SOURCES ${lazydylib1_source})
+
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake): the start files of Mac OS X 10.5, which the ppc programs and the
+# libraries of the slice are linked with
+if (DARLING_PPC)
+	darling_ppc_object_file(crt1.10.5 SOURCES start.S crt.c dyld_glue.S OUTPUT_NAME crt1.10.5.o
+		DEFINITIONS -DCRT COMPILE_OPTIONS -mmacosx-version-min=10.5)
+	darling_ppc_object_file(dylib1.10.5 SOURCES dyld_glue.S OUTPUT_NAME dylib1.10.5.o
+		DEFINITIONS -DCFM_GLUE COMPILE_OPTIONS -mmacosx-version-min=10.5)
+	darling_ppc_object_file(bundle1 SOURCES dyld_glue.S OUTPUT_NAME bundle1.o
+		COMPILE_OPTIONS -mmacosx-version-min=10.5)
+endif ()
